@@ -5,6 +5,7 @@
 package org.lineageos.updater.data.source.network
 
 import android.content.Context
+import android.os.SystemProperties
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -33,6 +34,8 @@ class UpdatesNetworkDataSource(private val context: Context) {
         .followRedirects(false)
         .build()
 
+    private val json = Json { ignoreUnknownKeys = true }
+
     fun fetchUpdates(): List<NetworkUpdate> {
         val request = Request.Builder()
             .url(serverUrl)
@@ -46,6 +49,8 @@ class UpdatesNetworkDataSource(private val context: Context) {
             response.body?.string() ?: throw IOException("Empty response body")
         }
 
-        return Json.decodeFromString<List<NetworkUpdate>>(responseBody)
+        val maintainer = SystemProperties.get("ro.sakura.maintainer", "")
+        return json.decodeFromString<NetworkUpdateResponse>(responseBody).response
+            .filter { it.maintainer == maintainer }
     }
 }

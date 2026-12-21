@@ -9,10 +9,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.PowerManager
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.net.toUri
 import org.lineageos.updater.R
 import org.lineageos.updater.UpdaterApplication
@@ -139,29 +136,12 @@ class UpdateActionHandler(
 
                     InstallUtils.BlockedReason.VERSION_UNSUPPORTED -> {
                         title = activity.getString(R.string.blocked_update_dialog_title)
-                        val url = activity.getString(
-                            R.string.blocked_update_info_url,
-                            DeviceInfoUtils.device
-                        )
-                        val messageString = String.format(
-                            StringUtil.getCurrentLocale(activity),
-                            activity.getString(R.string.blocked_update_dialog_message),
-                            url
-                        )
                         message = buildAnnotatedString {
-                            append(messageString)
-                            val urlStart = messageString.indexOf(url)
-                            if (urlStart != -1) {
-                                val urlEnd = urlStart + url.length
-                                addStyle(
-                                    style = SpanStyle(
-                                        textDecoration = TextDecoration.Underline
-                                    ),
-                                    start = urlStart,
-                                    end = urlEnd
+                            append(
+                                activity.getString(
+                                    R.string.blocked_update_dialog_message_custom
                                 )
-                                addLink(LinkAnnotation.Url(url), urlStart, urlEnd)
-                            }
+                            )
                         }
                     }
 
